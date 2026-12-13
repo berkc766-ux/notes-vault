@@ -2,7 +2,7 @@
 
 Students sign in with their Microsoft account (Entra ID), upload course notes (PDF, images, any file), and list, download or delete their own notes. Every upload triggers a serverless function that records the file's details in the database.
 
-- **Live app:** _added after deploy_
+- **Live app:** https://purple-meadow-0cb6eef0f.3.azurestaticapps.net
 - **Demo video:** _link added after recording_
 
 ## Architecture
@@ -144,7 +144,7 @@ To remove everything: `terraform destroy` in `infra/azure`, then in `infra/aws`.
 | Entra ID, GA4, GitHub Actions | $0 |
 | **Total for the project** | **well under $1** (limit: $30) |
 
-Screenshot of the actual cost: _added before submission_
+Screenshot of the actual cost: _added before submission_ (provider cost pages lag by up to 24 hours)
 
 ## Contributions
 
