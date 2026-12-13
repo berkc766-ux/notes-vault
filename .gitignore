@@ -1,0 +1,26 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfplan
+crash.log
+
+# Secrets / local settings
+.env
+.env.*
+local.settings.json
+*.pem
+*.key
+
+# Node
+node_modules/
+dist/
+*.zip
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+infra/aws/build/
+tfplan
