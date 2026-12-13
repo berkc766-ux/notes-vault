@@ -2,8 +2,8 @@
 
 Students sign in with their Microsoft account (Entra ID), upload course notes (PDF, images, any file), and list, download or delete their own notes. Every upload triggers a serverless function that records the file's details in the database.
 
-- **Live app:** https://purple-meadow-0cb6eef0f.3.azurestaticapps.net
-- **Demo video:** _link added after recording_
+- **Demo video:** https://youtu.be/BTJMFGGokC0
+- **Live app (during the demo):** https://purple-meadow-0cb6eef0f.3.azurestaticapps.net. All cloud resources were removed with `terraform destroy` after the recording to keep costs at zero, so this link no longer works; the video shows the app running.
 
 ## Architecture
 
@@ -144,8 +144,15 @@ To remove everything: `terraform destroy` in `infra/azure`, then in `infra/aws`.
 | Entra ID, GA4, GitHub Actions | $0 |
 | **Total for the project** | **well under $1** (limit: $30) |
 
-Screenshot of the actual cost: _added before submission_ (provider cost pages lag by up to 24 hours)
+**Actual cost** (checked on 2026-12-13, after the demo):
+
+- AWS Cost Explorer, December 2026: **$0.00** (everything stayed in the free tier).
+- Azure Cost Management, December 2026: **under $1** (Container Registry Basic for about one day; everything else free).
+
+Budget alerts of $5 are set on both accounts. All resources were destroyed after the recording (`terraform destroy` on the Azure stack, then the AWS stack).
 
 ## Contributions
 
-_Team members and what each one did: added before submission._
+| Member | Contribution |
+|---|---|
+| Berkay Barış Çalışkan | Everything: architecture, Terraform for AWS and Azure, the API, the Lambda function, the front end, the GitHub Actions pipelines, the README and the demo video. |
