@@ -39,6 +39,11 @@ resource "azurerm_static_web_app" "web" {
   sku_tier            = "Free"
   sku_size            = "Free"
   tags                = local.tags
+
+  lifecycle {
+    # Filled in by the GitHub deploy action; not managed here.
+    ignore_changes = [repository_url, repository_branch]
+  }
 }
 
 # ---------------------------------------------------------------------------
@@ -133,6 +138,10 @@ resource "azurerm_container_app_environment" "main" {
   resource_group_name = azurerm_resource_group.main.name
   location            = azurerm_resource_group.main.location
   tags                = local.tags
+
+  lifecycle {
+    ignore_changes = [workload_profile] # Consumption profile added by Azure
+  }
 }
 
 resource "azurerm_container_app" "api" {
@@ -140,6 +149,7 @@ resource "azurerm_container_app" "api" {
   resource_group_name          = azurerm_resource_group.main.name
   container_app_environment_id = azurerm_container_app_environment.main.id
   revision_mode                = "Single"
+  workload_profile_name        = "Consumption"
   tags                         = local.tags
 
   identity {

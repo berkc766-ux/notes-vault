@@ -62,6 +62,10 @@ resource "azuread_service_principal" "notes" {
 resource "azuread_application" "ci" {
   display_name = "notes-vault-github-actions"
   owners       = [var.admin_object_id]
+
+  lifecycle {
+    ignore_changes = [owners] # the CI principal is added as owner by azuread_application_owner below
+  }
 }
 
 resource "azuread_service_principal" "ci" {
