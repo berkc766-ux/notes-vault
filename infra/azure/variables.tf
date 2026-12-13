@@ -43,3 +43,9 @@ variable "api_image_tag" {
   type        = string
   default     = "initial"
 }
+
+variable "github_repo_subject" {
+  description = "Repository part of GitHub's OIDC subject claim. GitHub now puts immutable IDs in it: owner@ownerId/repo@repoId."
+  type        = string
+  default     = "berkc766-ux@234829191/notes-vault@1495134490"
+}

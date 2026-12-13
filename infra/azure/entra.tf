@@ -79,7 +79,7 @@ resource "azuread_application_federated_identity_credential" "ci_main" {
   display_name   = "github-main"
   audiences      = ["api://AzureADTokenExchange"]
   issuer         = "https://token.actions.githubusercontent.com"
-  subject        = "repo:${var.github_repo}:ref:refs/heads/main"
+  subject        = "repo:${var.github_repo_subject}:ref:refs/heads/main"
 }
 
 resource "azuread_application_federated_identity_credential" "ci_pr" {
@@ -87,7 +87,7 @@ resource "azuread_application_federated_identity_credential" "ci_pr" {
   display_name   = "github-pull-request"
   audiences      = ["api://AzureADTokenExchange"]
   issuer         = "https://token.actions.githubusercontent.com"
-  subject        = "repo:${var.github_repo}:pull_request"
+  subject        = "repo:${var.github_repo_subject}:pull_request"
 }
 
 # CI runs `terraform plan/apply`, so it must manage the app registrations too.
