@@ -24,3 +24,4 @@ Thumbs.db
 .vscode/
 infra/aws/build/
 tfplan
+web/config.js

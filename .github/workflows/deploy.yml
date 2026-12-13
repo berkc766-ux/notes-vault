@@ -1,0 +1,103 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+env:
+  ARM_USE_OIDC: "true"
+  ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+  ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+  ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false   # so `terraform output -raw` prints clean values
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: AWS login (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: eu-north-1
+
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      # 1) Infrastructure (AWS first: the Azure stack reads its outputs)
+      - name: Terraform apply – AWS
+        working-directory: infra/aws
+        run: |
+          terraform init -input=false
+          terraform apply -input=false -auto-approve
+
+      - name: Terraform apply – Azure
+        working-directory: infra/azure
+        run: |
+          terraform init -input=false
+          terraform apply -input=false -auto-approve
+          {
+            echo "API_APP=$(terraform output -raw container_app_name)"
+            echo "ACR=$(terraform output -raw container_registry)"
+            echo "RG=$(terraform output -raw resource_group)"
+            echo "SWA=$(terraform output -raw static_web_app_name)"
+            echo "TENANT_ID=$(terraform output -raw tenant_id)"
+            echo "CLIENT_ID=$(terraform output -raw entra_client_id)"
+            echo "API_BASE=$(terraform output -raw api_base_url)"
+          } >> "$GITHUB_ENV"
+
+      # 2) Backend API -> image built in Azure Container Registry, rolled out to Container Apps
+      - name: Build and deploy API
+        run: |
+          IMAGE="notes-vault-api:${GITHUB_SHA::7}"
+          az acr build -r "$ACR" -t "$IMAGE" --no-logs ./api -o none
+          az containerapp update -n "$API_APP" -g "$RG" --image "$ACR.azurecr.io/$IMAGE" -o none
+
+      # 3) Front end -> Azure Static Web Apps (deploy token fetched with the OIDC login, never stored)
+      - name: Write front-end config
+        run: |
+          cat > web/config.js <<CFG
+          window.NOTES_CONFIG = {
+            tenantId: "$TENANT_ID",
+            clientId: "$CLIENT_ID",
+            apiBaseUrl: "$API_BASE",
+            gaMeasurementId: "${{ vars.GA_MEASUREMENT_ID }}",
+          };
+          CFG
+
+      - name: Get Static Web Apps deploy token
+        run: |
+          TOKEN=$(az staticwebapp secrets list -n "$SWA" -g "$RG" --query properties.apiKey -o tsv)
+          echo "::add-mask::$TOKEN"
+          echo "SWA_TOKEN=$TOKEN" >> "$GITHUB_ENV"
+
+      - name: Deploy front end
+        uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ env.SWA_TOKEN }}
+          action: upload
+          app_location: web
+          skip_app_build: true
+          skip_api_build: true

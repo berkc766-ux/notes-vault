@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Notes Vault</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="config.js"></script>
+</head>
+<body>
+  <header>
+    <h1>📚 Notes Vault</h1>
+    <div id="account">
+      <span id="user-name"></span>
+      <button id="sign-in">Sign in with Microsoft</button>
+      <button id="sign-out" hidden>Sign out</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="signed-out">
+      <p>Keep your course notes in one place. Sign in with your Microsoft account to upload and download your files.</p>
+    </section>
+
+    <section id="signed-in" hidden>
+      <form id="upload-form" class="card">
+        <h2>Upload a note</h2>
+        <label>Title <input id="title" required maxlength="120" placeholder="e.g. Cloud Computing – Week 5" /></label>
+        <label>File <input id="file" type="file" required /></label>
+        <button type="submit" id="upload-btn">Upload</button>
+        <p id="upload-status" class="muted"></p>
+      </form>
+
+      <div class="card">
+        <div class="row">
+          <h2>My notes</h2>
+          <button id="refresh" class="secondary">Refresh</button>
+        </div>
+        <table>
+          <thead><tr><th>Title</th><th>File</th><th>Size</th><th>Status</th><th>Uploaded</th><th></th></tr></thead>
+          <tbody id="notes"></tbody>
+        </table>
+        <p id="empty" class="muted" hidden>No notes yet.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="muted">Front end and API on Azure · files, database and processing on AWS</footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
